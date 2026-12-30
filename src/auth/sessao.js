@@ -1,0 +1,54 @@
+import * as api from '../api/auth';
+import { apagarRefreshToken, guardarRefreshToken, lerRefreshToken } from './armazenamento';
+
+// O token de acesso fica só em memória
+let tokenAcesso = null;
+let utilizadorAtual = null;
+
+export const obterUtilizador = () => utilizadorAtual;
+
+/** Devolve o utilizador. Lança ErroApi ou ErroRede. */
+export async function entrar(email, senha) {
+  const resposta = await api.login(email, senha);
+
+  // A API deixa entrar qualquer papel: esta app é só para "usuario" (secção 2.2)
+  if (resposta.usuario.papel !== 'usuario') {
+    api.logout(resposta.refresh_token).catch(() => {});
+    const app =
+      resposta.usuario.papel === 'nutricionista'
+        ? 'Esta conta é de nutricionista. Usa a app do nutricionista.'
+        : 'Esta conta é de administrador. Usa o portal do administrador.';
+    throw new Error(app);
+  }
+
+  await guardarRefreshToken(resposta.refresh_token);
+  tokenAcesso = resposta.token;
+  utilizadorAtual = resposta.usuario;
+  return utilizadorAtual;
+}
+
+/** Usado no arranque. null = precisa de fazer login. */
+export async function restaurarSessao() {
+  const guardado = await lerRefreshToken();
+  if (!guardado) return null;
+  try {
+    const par = await api.refresh(guardado);
+    await guardarRefreshToken(par.refresh_token); // cada refresh token só serve uma vez
+    tokenAcesso = par.token;
+    utilizadorAtual = await api.eu(tokenAcesso);
+    return utilizadorAtual;
+  } catch (e) {
+    if (e.status !== 401) throw e;
+    await apagarRefreshToken();
+    return null;
+  }
+}
+
+export async function sair() {
+  const guardado = await lerRefreshToken();
+  // Sem rede, saímos na mesma neste aparelho
+  if (guardado) await api.logout(guardado).catch(() => {});
+  await apagarRefreshToken();
+  tokenAcesso = null;
+  utilizadorAtual = null;
+}
