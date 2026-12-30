@@ -1,6 +1,12 @@
 import { router } from 'expo-router';
-import Provisorio from '../components/Provisorio';
+import { registar } from '../auth/sessao';
+import EcraRegisto from '../screens/EcraRegisto';
 
 export default function CriarConta() {
-  return <Provisorio titulo="Criar conta" botao="Voltar ao login" onPress={() => router.dismissTo('/entrada')} />;
+  async function aoRegistar(nome, email, senha) {
+    await registar(nome, email, senha);
+    router.push({ pathname: '/confirmar-email', params: { email, novo: '1' } });
+  }
+
+  return <EcraRegisto onRegistar={aoRegistar} onVoltar={() => router.dismissTo('/entrada')} />;
 }

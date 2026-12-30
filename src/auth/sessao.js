@@ -7,6 +7,37 @@ let utilizadorAtual = null;
 
 export const obterUtilizador = () => utilizadorAtual;
 
+// A confirmação não abre sessão (secção 2.1). A senha fica só em memória,
+// o tempo necessário para fazer o login logo a seguir.
+let pendente = null;
+export const guardarLoginPendente = (email, senha) => {
+  pendente = { email, senha };
+};
+export const limparLoginPendente = () => {
+  pendente = null;
+};
+
+export async function registar(nome, email, senha) {
+  await api.registar(nome, email, senha);
+  guardarLoginPendente(email, senha);
+}
+
+export const reenviarCodigo = (email) => api.reenviarConfirmacao(email);
+
+/** true = sessão aberta; false = confirmado, mas é preciso fazer login. */
+export async function confirmarEmail(email, codigo) {
+  await api.confirmarEmail(email, codigo);
+  const guardado = pendente;
+  pendente = null;
+  if (guardado?.email !== email) return false;
+  try {
+    await entrar(email, guardado.senha);
+    return true;
+  } catch {
+    return false; // o código já foi usado: seguimos para o login
+  }
+}
+
 /** Devolve o utilizador. Lança ErroApi ou ErroRede. */
 export async function entrar(email, senha) {
   const resposta = await api.login(email, senha);

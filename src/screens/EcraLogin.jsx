@@ -7,7 +7,7 @@ import { cores } from '../theme/cores';
 
 const EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export default function EcraLogin({ onEntrar, onEsqueciSenha, onCriarConta }) {
+export default function EcraLogin({ sucesso, onEntrar, onEsqueciSenha, onCriarConta }) {
   const margens = useSafeAreaInsets();
   const campoSenha = useRef(null);
   const emCurso = useRef(false);
@@ -53,6 +53,12 @@ export default function EcraLogin({ onEntrar, onEsqueciSenha, onCriarConta }) {
           Bem-vindo de volta
         </Text>
         <Text style={estilos.subtitulo}>Entra para registar as tuas refeições</Text>
+
+        {sucesso && !erroGeral && (
+          <View style={estilos.sucesso} accessibilityLiveRegion="polite">
+            <Text style={estilos.textoSucesso}>{sucesso}</Text>
+          </View>
+        )}
 
         {erroGeral && (
           <View style={estilos.aviso} accessibilityRole="alert" accessibilityLiveRegion="polite">
@@ -114,6 +120,8 @@ const estilos = StyleSheet.create({
   subtitulo: { marginTop: 6, marginBottom: 28, fontSize: 15, color: cores.textoSuave, textAlign: 'center' },
   aviso: { backgroundColor: cores.fundoErro, borderRadius: 12, padding: 14, marginBottom: 16 },
   textoAviso: { color: cores.erro, fontSize: 14, lineHeight: 20 },
+  sucesso: { backgroundColor: cores.fundoSucesso, borderRadius: 12, padding: 14, marginBottom: 16 },
+  textoSucesso: { color: cores.sucesso, fontSize: 14, lineHeight: 20 },
   esqueci: { alignSelf: 'flex-end', minHeight: 44, justifyContent: 'center', marginTop: -8, marginBottom: 12 },
   ligacao: { color: cores.azul, fontWeight: '700', fontSize: 14 },
   rodape: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6, marginTop: 20 },
