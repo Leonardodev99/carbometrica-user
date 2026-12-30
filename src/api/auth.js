@@ -6,6 +6,8 @@ const SENHA = 'senha1234';
 const CONTAS = {
   'ana@exemplo.com': { nome: 'Ana Silva', papel: 'usuario', confirmada: true },
   'nut@exemplo.com': { nome: 'Dra. Nut', papel: 'nutricionista', confirmada: true },
+  'bia@exemplo.com': { nome: 'Bia Costa', papel: 'usuario', confirmada: true },
+  'falha@exemplo.com': { nome: 'Teste de Falha', papel: 'usuario', confirmada: true },
   'novo@exemplo.com': { nome: 'Novo Utilizador', papel: 'usuario', confirmada: false },
 };
 /** No mock não há email: o código é sempre este. */
@@ -50,6 +52,15 @@ const emailDoToken = (token) => {
   if (!CONTAS[email]) throw new ErroApi(401, { erro: 'Sessão inválida ou expirada. Entra novamente' });
   return email;
 };
+
+/** Para os outros mocks: valida o token de acesso (dura 15 minutos) e devolve a conta. */
+export function contaDoToken(token) {
+  const email = emailDoToken(token);
+  if (Date.now() - Number(token.split('|')[2]) >= 15 * 60 * 1000) {
+    throw new ErroApi(401, { erro: 'Token expirado' });
+  }
+  return utilizador(email);
+}
 
 /** POST /auth/login */
 export async function login(email, senha) {

@@ -1,4 +1,5 @@
 import * as api from '../api/auth';
+import { ErroApi } from '../api/erros';
 import { apagarRefreshToken, guardarRefreshToken, lerRefreshToken } from './armazenamento';
 
 // O token de acesso fica só em memória
@@ -6,6 +7,47 @@ let tokenAcesso = null;
 let utilizadorAtual = null;
 
 export const obterUtilizador = () => utilizadorAtual;
+
+async function limparSessao() {
+  await apagarRefreshToken();
+  tokenAcesso = null;
+  utilizadorAtual = null;
+}
+
+// Uma só renovação "em voo" (secção 2.3): dois refresh com o mesmo token terminam a sessão
+let renovacao = null;
+function renovar() {
+  renovacao ??= (async () => {
+    try {
+      const guardado = await lerRefreshToken();
+      if (!guardado) throw new ErroApi(401, { erro: 'Sessão inválida ou expirada. Entra novamente' });
+      const par = await api.refresh(guardado);
+      await guardarRefreshToken(par.refresh_token); // cada refresh token só serve uma vez
+      tokenAcesso = par.token;
+    } catch (e) {
+      if (e.status === 401) await limparSessao();
+      throw e;
+    } finally {
+      renovacao = null;
+    }
+  })();
+  return renovacao;
+}
+
+/**
+ * Faz um pedido autenticado. Em caso de 401, renova o token e repete uma vez.
+ * @param {(token: string) => Promise<any>} pedido
+ */
+export async function comSessao(pedido) {
+  const usado = tokenAcesso;
+  try {
+    return await pedido(usado);
+  } catch (e) {
+    if (e.status !== 401) throw e;
+    if (usado === tokenAcesso) await renovar(); // outro pedido pode já ter renovado
+    return pedido(tokenAcesso);
+  }
+}
 
 // A confirmação não abre sessão (secção 2.1). A senha fica só em memória,
 // o tempo necessário para fazer o login logo a seguir.
@@ -64,17 +106,13 @@ export async function entrar(email, senha) {
 
 /** Usado no arranque. null = precisa de fazer login. */
 export async function restaurarSessao() {
-  const guardado = await lerRefreshToken();
-  if (!guardado) return null;
+  if (!(await lerRefreshToken())) return null;
   try {
-    const par = await api.refresh(guardado);
-    await guardarRefreshToken(par.refresh_token); // cada refresh token só serve uma vez
-    tokenAcesso = par.token;
+    await renovar();
     utilizadorAtual = await api.eu(tokenAcesso);
     return utilizadorAtual;
   } catch (e) {
     if (e.status !== 401) throw e;
-    await apagarRefreshToken();
     return null;
   }
 }
@@ -83,7 +121,5 @@ export async function sair() {
   const guardado = await lerRefreshToken();
   // Sem rede, saímos na mesma neste aparelho
   if (guardado) await api.logout(guardado).catch(() => {});
-  await apagarRefreshToken();
-  tokenAcesso = null;
-  utilizadorAtual = null;
+  await limparSessao();
 }
