@@ -22,6 +22,10 @@ export async function registar(nome, email, senha) {
   guardarLoginPendente(email, senha);
 }
 
+export const pedirCodigoSenha = (email) => api.esqueciSenha(email);
+export const redefinirSenha = (email, codigo, novaSenha) =>
+  api.redefinirSenha(email, codigo, novaSenha);
+
 export const reenviarCodigo = (email) => api.reenviarConfirmacao(email);
 
 /** true = sessão aberta; false = confirmado, mas é preciso fazer login. */

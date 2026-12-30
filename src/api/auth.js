@@ -12,6 +12,7 @@ const CONTAS = {
 export const CODIGO_DE_TESTE = '123456';
 const VALIDADE_MIN = 15;
 const codigos = {}; // email -> { criadoEm, tentativas }
+const codigosSenha = {}; // email -> { criadoEm, tentativas }
 const registos = []; // horas dos registos (limite: 10 por hora)
 codigos['novo@exemplo.com'] = { criadoEm: Date.now() - 2 * 60 * 1000, tentativas: 0 };
 
@@ -142,4 +143,36 @@ export async function reenviarConfirmacao(email) {
   await esperar();
   const recente = codigos[email] && Date.now() - codigos[email].criadoEm < 60 * 1000;
   if (CONTAS[email] && !CONTAS[email].confirmada && !recente) novoCodigo(email);
+}
+
+/** POST /auth/esqueci-senha — não revela se a conta existe. */
+export async function esqueciSenha(email) {
+  await esperar();
+  if (email === EMAIL_SEM_REDE) throw new ErroRede();
+  const recente = codigosSenha[email] && Date.now() - codigosSenha[email].criadoEm < 60 * 1000;
+  if (CONTAS[email] && !recente) codigosSenha[email] = { criadoEm: Date.now(), tentativas: 0 };
+}
+
+/** POST /auth/redefinir-senha — também deixa o email confirmado. */
+export async function redefinirSenha(email, codigo, novaSenha) {
+  await esperar();
+  if (novaSenha.length < 8 || novaSenha.length > 72) {
+    throw new ErroApi(400, {
+      erro: 'Dados inválidos',
+      detalhes: ['A senha deve ter entre 8 e 72 caracteres'],
+    });
+  }
+  const pedido = codigosSenha[email];
+  const valido =
+    pedido &&
+    pedido.tentativas < 5 &&
+    Date.now() - pedido.criadoEm < VALIDADE_MIN * 60 * 1000 &&
+    codigo === CODIGO_DE_TESTE;
+  if (!valido) {
+    if (pedido) pedido.tentativas += 1;
+    throw new ErroApi(400, { erro: 'Código inválido ou expirado' });
+  }
+  delete codigosSenha[email];
+  CONTAS[email].senha = novaSenha;
+  CONTAS[email].confirmada = true;
 }

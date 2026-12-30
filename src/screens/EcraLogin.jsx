@@ -95,7 +95,7 @@ export default function EcraLogin({ sucesso, onEntrar, onEsqueciSenha, onCriarCo
           onSubmitEditing={submeter}
         />
 
-        <Pressable onPress={onEsqueciSenha} style={estilos.esqueci} accessibilityRole="link">
+        <Pressable onPress={() => onEsqueciSenha(email.trim().toLowerCase())} style={estilos.esqueci} accessibilityRole="link">
           <Text style={estilos.ligacao}>Esqueci-me da senha</Text>
         </Pressable>
 

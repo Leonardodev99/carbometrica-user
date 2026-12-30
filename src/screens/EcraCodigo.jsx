@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, TextInput } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 import Botao from '../components/Botao';
+import CampoCodigo from '../components/CampoCodigo';
 import Formulario from '../components/Formulario';
 import Ligacao from '../components/Ligacao';
 import { cores } from '../theme/cores';
@@ -65,18 +66,7 @@ export default function EcraCodigo({ email, esperaInicial, onConfirmar, onReenvi
       subtitulo={`Escreve o código de 6 dígitos enviado para ${email}. É válido durante 15 minutos.`}
       erro={erro}
     >
-      <TextInput
-        style={estilos.codigo}
-        value={codigo}
-        onChangeText={mudar}
-        accessibilityLabel="Código de 6 dígitos"
-        placeholder="000000"
-        placeholderTextColor="#C5CEDB"
-        keyboardType="number-pad"
-        autoComplete="one-time-code"
-        textContentType="oneTimeCode"
-        autoFocus
-      />
+      <CampoCodigo value={codigo} onChangeText={mudar} autoFocus />
       {info && (
         <Text style={estilos.info} accessibilityLiveRegion="polite">
           {info}
@@ -94,18 +84,5 @@ export default function EcraCodigo({ email, esperaInicial, onConfirmar, onReenvi
 }
 
 const estilos = StyleSheet.create({
-  codigo: {
-    minHeight: 64,
-    marginBottom: 16,
-    borderWidth: 1.5,
-    borderColor: cores.linha,
-    borderRadius: 12,
-    backgroundColor: '#F7F9FC',
-    textAlign: 'center',
-    fontSize: 30,
-    fontWeight: '700',
-    letterSpacing: 10,
-    color: cores.texto,
-  },
   info: { marginBottom: 16, color: cores.sucesso, fontSize: 14, textAlign: 'center' },
 });

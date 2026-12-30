@@ -3,7 +3,7 @@ import { entrar, guardarLoginPendente } from '../auth/sessao';
 import EcraLogin from '../screens/EcraLogin';
 
 export default function Entrada() {
-  const { confirmado } = useLocalSearchParams();
+  const { confirmado, redefinida } = useLocalSearchParams();
 
   async function aoEntrar(email, senha) {
     try {
@@ -19,9 +19,15 @@ export default function Entrada() {
 
   return (
     <EcraLogin
-      sucesso={confirmado ? 'Email confirmado. Já podes entrar.' : null}
+      sucesso={
+        redefinida
+          ? 'Senha alterada. Entra com a senha nova.'
+          : confirmado
+            ? 'Email confirmado. Já podes entrar.'
+            : null
+      }
       onEntrar={aoEntrar}
-      onEsqueciSenha={() => router.push('/recuperar-senha')}
+      onEsqueciSenha={(email) => router.push({ pathname: '/recuperar-senha', params: { email } })}
       onCriarConta={() => router.push('/criar-conta')}
     />
   );
