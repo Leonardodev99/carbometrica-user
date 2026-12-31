@@ -63,6 +63,12 @@ export default function Perfil() {
   }
 
   return (
-    <EcraPerfil key={versao.current} perfil={estado.perfil} onGuardar={guardar} onSair={terminar} />
+    <EcraPerfil
+      key={versao.current}
+      perfil={estado.perfil}
+      onGuardar={guardar}
+      onNutricionista={() => router.push('/nutricionista')}
+      onSair={terminar}
+    />
   );
 }

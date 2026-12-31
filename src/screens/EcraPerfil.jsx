@@ -25,7 +25,7 @@ const paraTexto = (perfil) =>
   Object.fromEntries(CAMPOS.map(([c]) => [c, perfil?.[c] == null ? '' : gramas(perfil[c])]));
 
 /** @param {{ perfil: object|null, onGuardar: (corpo: object) => Promise<void>, onSair: () => void }} props */
-export default function EcraPerfil({ perfil, onGuardar, onSair }) {
+export default function EcraPerfil({ perfil, onGuardar, onNutricionista, onSair }) {
   const margens = useSafeAreaInsets();
   const [tipo, setTipo] = useState(perfil?.tipo_diabetes ?? null);
   const [textos, setTextos] = useState(() => paraTexto(perfil));
@@ -114,6 +114,10 @@ export default function EcraPerfil({ perfil, onGuardar, onSair }) {
                 : 'Metas definidas por ti.'}
         </Text>
 
+        <Pressable onPress={onNutricionista} style={estilos.atalho} accessibilityRole="button">
+          <Text style={estilos.ligacao}>O meu nutricionista ›</Text>
+        </Pressable>
+
         <Text style={estilos.seccao}>Tipo de diabetes</Text>
         <Opcoes
           opcoes={TIPOS}
@@ -191,6 +195,7 @@ export default function EcraPerfil({ perfil, onGuardar, onSair }) {
 const estilos = StyleSheet.create({
   ecra: { flex: 1, backgroundColor: cores.fundo },
   conteudo: { paddingHorizontal: 20, width: '100%', maxWidth: 520, alignSelf: 'center' },
+  atalho: { minHeight: 48, marginTop: 14, paddingHorizontal: 16, justifyContent: 'center', borderRadius: 12, backgroundColor: '#EEF4FC' },
   sair: { minHeight: 48, marginTop: 24, justifyContent: 'center', alignItems: 'center' },
   textoSair: { color: cores.erro, fontWeight: '700', fontSize: 15 },
   alvo: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
