@@ -12,20 +12,42 @@ const guardados = {}; // email -> registos (só em memória)
 const diaDeAngola = (quando = Date.now()) =>
   new Date(new Date(quando).getTime() + 3600 * 1000).toISOString().slice(0, 10);
 
+let proximoId = 1000;
+const DIA_MS = 24 * 3600 * 1000;
+
+function criar(conta, [refeicao, hora, g, nome], data) {
+  const receita = RECEITAS.find((r) => r.nome === nome) ?? null;
+  return {
+    id: uuid(1, proximoId++),
+    usuario_id: conta.id,
+    refeicao,
+    // um registo de teste nunca fica no futuro
+    data_hora: new Date(Math.min(Date.parse(`${data}T${hora}:00+01:00`), Date.now() - 60000)).toISOString(),
+    porcoes_consumidas: 1,
+    carbo_consumido_g: g,
+    receita_id: receita?.id ?? null,
+    receita: receita && { id: receita.id, nome: receita.nome },
+  };
+}
+
 function registosDe(conta) {
-  guardados[conta.email] ??= (CONSUMOS[conta.email] ?? []).map(([refeicao, hora, g, nome], i) => {
-    const receita = RECEITAS.find((r) => r.nome === nome) ?? null;
-    return {
-      id: uuid(1, i),
-      usuario_id: conta.id,
-      refeicao,
-      data_hora: new Date(`${diaDeAngola()}T${hora}:00+01:00`).toISOString(),
-      porcoes_consumidas: 1,
-      carbo_consumido_g: g,
-      receita_id: receita?.id ?? null,
-      receita: receita && { id: receita.id, nome: receita.nome },
-    };
-  });
+  if (!guardados[conta.email]) {
+    const hoje = CONSUMOS[conta.email] ?? [];
+    const lista = hoje.map((c) => criar(conta, c, diaDeAngola()));
+    // Dias anteriores, para o histórico ter várias páginas
+    if (hoje.length) {
+      for (let d = 1; d <= 14; d++) {
+        if (d === 5) continue; // um dia sem registos
+        const data = diaDeAngola(Date.now() - d * DIA_MS);
+        lista.push(
+          criar(conta, ['pequeno_almoco', '07:30', 34, 'Papa de aveia com banana'], data),
+          criar(conta, ['almoco', '12:45', 40 + ((d * 7) % 30), null], data),
+          criar(conta, ['jantar', '19:30', 30 + ((d * 11) % 40), null], data)
+        );
+      }
+    }
+    guardados[conta.email] = lista;
+  }
   return guardados[conta.email];
 }
 
@@ -80,7 +102,7 @@ export async function criarConsumo(token, corpo) {
 
   const registos = registosDe(conta);
   const registo = {
-    id: uuid(1, registos.length + 100),
+    id: uuid(1, proximoId++),
     usuario_id: conta.id,
     refeicao,
     data_hora,
@@ -98,4 +120,57 @@ export async function criarConsumo(token, corpo) {
     excede_meta_dia: meta_carbo_dia_g !== null && dia.total_dia_g > meta_carbo_dia_g,
     dia,
   };
+}
+
+function meuRegisto(conta, id) {
+  const r = registosDe(conta).find((x) => x.id === id);
+  if (!r) throw new ErroApi(404, { erro: 'Registo não encontrado' });
+  return r;
+}
+
+/** GET /consumos (lista paginada, do mais recente para o mais antigo) */
+export async function listarConsumos(token, { de, ate, refeicao, page = 1, limit = 20 } = {}) {
+  await esperar();
+  const conta = contaDoToken(token);
+  if (de && ate && de > ate) throw new ErroApi(400, { erro: 'A data inicial é depois da final' });
+  const todos = registosDe(conta)
+    .filter((r) => {
+      const dia = diaDeAngola(r.data_hora);
+      return (!de || dia >= de) && (!ate || dia <= ate) && (!refeicao || r.refeicao === refeicao);
+    })
+    .sort((a, b) => b.data_hora.localeCompare(a.data_hora));
+  return {
+    total: todos.length,
+    pagina: page,
+    paginas: Math.ceil(todos.length / limit),
+    dados: todos.slice((page - 1) * limit, page * limit).map((r) => ({ ...r })),
+  };
+}
+
+/** GET /consumos/:id */
+export async function obterConsumo(token, id) {
+  await esperar();
+  return { ...meuRegisto(contaDoToken(token), id) };
+}
+
+/** PUT /consumos/:id */
+export async function atualizarConsumo(token, id, corpo) {
+  await esperar();
+  const registo = meuRegisto(contaDoToken(token), id);
+  if (corpo.refeicao) registo.refeicao = corpo.refeicao;
+  if (corpo.data_hora) registo.data_hora = corpo.data_hora;
+  // só se altera em registos sem receita; nos outros é ignorado
+  if (!registo.receita_id && corpo.carbo_consumido_g >= 0) {
+    registo.carbo_consumido_g = corpo.carbo_consumido_g;
+  }
+  const { receita, ...resposta } = registo;
+  return resposta;
+}
+
+/** DELETE /consumos/:id */
+export async function apagarConsumo(token, id) {
+  await esperar();
+  const conta = contaDoToken(token);
+  meuRegisto(conta, id);
+  guardados[conta.email] = registosDe(conta).filter((r) => r.id !== id);
 }

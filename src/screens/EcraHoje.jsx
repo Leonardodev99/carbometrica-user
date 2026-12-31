@@ -11,7 +11,7 @@ import { REFEICOES, dataPorExtenso, gramas, hora } from '../utils/formato';
  *           onDefinirMetas: () => void, onSair: () => void }} props
  */
 export default function EcraHoje(props) {
-  const { nome, resumo, perfil, erro, aAtualizar, onAtualizar, onRegistar, onDefinirMetas, onSair } = props;
+  const { nome, resumo, perfil, erro, aAtualizar, onAtualizar, onRegistar, onDefinirMetas, onHistorico, onSair } = props;
   const margens = useSafeAreaInsets();
 
   return (
@@ -27,6 +27,9 @@ export default function EcraHoje(props) {
             </Text>
             {resumo && <Text style={estilos.suave}>{dataPorExtenso(resumo.data)}</Text>}
           </View>
+          <Pressable onPress={onHistorico} style={[estilos.alvo, estilos.separar]} accessibilityRole="button">
+            <Text style={estilos.ligacao}>Histórico</Text>
+          </Pressable>
           <Pressable onPress={onSair} style={estilos.alvo} accessibilityRole="button">
             <Text style={estilos.ligacao}>Sair</Text>
           </Pressable>
@@ -137,6 +140,7 @@ const estilos = StyleSheet.create({
   alvo: { minHeight: 44, justifyContent: 'center' },
   ligacao: { color: cores.azul, fontWeight: '700', fontSize: 14 },
   espera: { marginTop: 80 },
+  separar: { marginRight: 20 },
   erro: { backgroundColor: cores.fundoErro, borderRadius: 12, padding: 14, marginBottom: 16 },
   textoErro: { color: cores.erro, fontSize: 13, marginTop: 2 },
   cartaoTotal: { alignItems: 'center', backgroundColor: '#F7F9FC', borderRadius: 20, padding: 20 },

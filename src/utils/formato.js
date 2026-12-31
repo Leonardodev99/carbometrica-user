@@ -37,3 +37,44 @@ export function refeicaoPelaHora(h = new Date().getHours()) {
   if (h >= 18 && h < 22) return 'jantar';
   return 'ceia';
 }
+
+const dois = (n) => String(n).padStart(2, '0');
+
+/** Dia de Angola (UTC+1) de um instante, AAAA-MM-DD */
+export const diaDeAngola = (quando = Date.now()) =>
+  new Date(new Date(quando).getTime() + 3600 * 1000).toISOString().slice(0, 10);
+
+/** ISO -> "31/12/2026" (fuso do telemóvel) */
+export function dataCurta(iso) {
+  const d = new Date(iso);
+  return `${dois(d.getDate())}/${dois(d.getMonth() + 1)}/${d.getFullYear()}`;
+}
+
+/** "31/12/2026" -> "2026-12-31"; null se a data não existir */
+export function lerData(texto) {
+  const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(texto);
+  if (!m) return null;
+  const iso = `${m[3]}-${m[2]}-${m[1]}`;
+  const d = new Date(`${iso}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().startsWith(iso) ? iso : null;
+}
+
+/** Data e hora no fuso do telemóvel -> ISO; null se for inválida ou no futuro */
+export function lerDataHora(data, horaTexto) {
+  const dia = lerData(data);
+  const h = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(horaTexto);
+  if (!dia || !h) return null;
+  const [a, m, d] = dia.split('-').map(Number);
+  const quando = new Date(a, m - 1, d, Number(h[1]), Number(h[2]));
+  return quando.getTime() <= Date.now() ? quando.toISOString() : null;
+}
+
+export const mascaraData = (t) => {
+  const d = t.replace(/\D/g, '').slice(0, 8);
+  return [d.slice(0, 2), d.slice(2, 4), d.slice(4)].filter(Boolean).join('/');
+};
+
+export const mascaraHora = (t) => {
+  const d = t.replace(/\D/g, '').slice(0, 4);
+  return d.length > 2 ? `${d.slice(0, 2)}:${d.slice(2)}` : d;
+};

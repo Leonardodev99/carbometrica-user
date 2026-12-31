@@ -3,11 +3,11 @@ import { cores } from '../theme/cores';
 import Botao from './Botao';
 
 // Ecrã temporário, para a navegação já funcionar
-export default function Provisorio({ titulo, botao, onPress }) {
+export default function Provisorio({ titulo, texto = 'Ainda por construir', botao, onPress }) {
   return (
     <View style={estilos.ecra}>
       <Text style={estilos.titulo}>{titulo}</Text>
-      <Text style={estilos.texto}>Ainda por construir</Text>
+      <Text style={estilos.texto}>{texto}</Text>
       <Botao titulo={botao} onPress={onPress} />
     </View>
   );
