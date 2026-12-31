@@ -59,6 +59,7 @@ export default function Hoje() {
       onRegistar={() => router.push('/registar')}
       onDefinirMetas={() => router.push('/perfil')}
       onHistorico={() => router.push('/historico')}
+      onEvolucao={() => router.push('/evolucao')}
       onSair={terminar}
     />
   );

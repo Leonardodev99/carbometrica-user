@@ -11,7 +11,7 @@ import { REFEICOES, dataPorExtenso, gramas, hora } from '../utils/formato';
  *           onDefinirMetas: () => void, onSair: () => void }} props
  */
 export default function EcraHoje(props) {
-  const { nome, resumo, perfil, erro, aAtualizar, onAtualizar, onRegistar, onDefinirMetas, onHistorico, onSair } = props;
+  const { nome, resumo, perfil, erro, aAtualizar, onAtualizar, onRegistar, onDefinirMetas, onHistorico, onEvolucao, onSair } = props;
   const margens = useSafeAreaInsets();
 
   return (
@@ -32,7 +32,8 @@ export default function EcraHoje(props) {
         <View style={estilos.atalhos}>
           {[
             ['Histórico', onHistorico],
-            ['Perfil de saúde', onDefinirMetas],
+            ['Evolução', onEvolucao],
+            ['Perfil', onDefinirMetas],
             ['Sair', onSair],
           ].map(([titulo, acao]) => (
             <Pressable key={titulo} onPress={acao} style={estilos.alvo} accessibilityRole="button">

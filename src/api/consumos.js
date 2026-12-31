@@ -36,7 +36,9 @@ function registosDe(conta) {
     const lista = hoje.map((c) => criar(conta, c, diaDeAngola()));
     // Dias anteriores, para o histórico ter várias páginas
     if (hoje.length) {
-      for (let d = 1; d <= 14; d++) {
+      for (let d = 1; d <= 40; d++) {
+        // alguns dias com um lanche grande, para haver dias acima da meta
+        if (d % 6 === 2) lista.push(criar(conta, ['lanche', '16:00', 75, null], diaDeAngola(Date.now() - d * DIA_MS)));
         if (d === 5) continue; // um dia sem registos
         const data = diaDeAngola(Date.now() - d * DIA_MS);
         lista.push(
@@ -173,4 +175,58 @@ export async function apagarConsumo(token, id) {
   const conta = contaDoToken(token);
   meuRegisto(conta, id);
   guardados[conta.email] = registosDe(conta).filter((r) => r.id !== id);
+}
+
+/** GET /consumos/resumo-periodo?de=&ate= (secção 3.6) */
+export async function resumoDoPeriodo(token, { de, ate }) {
+  await esperar();
+  const conta = contaDoToken(token);
+  if (de > ate) throw new ErroApi(400, { erro: 'A data inicial é depois da final' });
+  const totalDias = Math.round((Date.parse(ate) - Date.parse(de)) / DIA_MS) + 1;
+  if (totalDias > 93) throw new ErroApi(400, { erro: 'O período não pode ter mais de 93 dias' });
+
+  const meta = PERFIS[conta.email]?.meta_carbo_dia_g ?? null;
+  const metaRefeicao = PERFIS[conta.email]?.meta_carbo_refeicao_g ?? null;
+  const arredondar = (n) => Math.round(n * 100) / 100;
+
+  const dias = Array.from({ length: totalDias }, (_, i) => {
+    const data = new Date(Date.parse(de) + i * DIA_MS).toISOString().slice(0, 10);
+    const { registos, total_dia_g, percentagem_da_meta } = totaisDoDia(conta, data);
+    const porRefeicao = {};
+    registos.forEach((r) => {
+      porRefeicao[r.refeicao] = (porRefeicao[r.refeicao] ?? 0) + r.carbo_consumido_g;
+    });
+    return {
+      data,
+      total_g: total_dia_g,
+      por_refeicao_g: porRefeicao,
+      num_registos: registos.length,
+      percentagem_da_meta,
+      acima_da_meta: meta === null ? null : total_dia_g > meta,
+      refeicoes_acima_da_meta:
+        meta === null
+          ? null
+          : Object.keys(porRefeicao).filter((k) => metaRefeicao !== null && porRefeicao[k] > metaRefeicao),
+    };
+  });
+
+  const comRegisto = dias.filter((d) => d.num_registos > 0);
+  const total = arredondar(dias.reduce((s, d) => s + d.total_g, 0));
+  const maior = comRegisto.reduce((a, b) => (!a || b.total_g > a.total_g ? b : a), null);
+  return {
+    de,
+    ate,
+    total_dias: totalDias,
+    meta_carbo_dia_g: meta,
+    meta_carbo_refeicao_g: metaRefeicao,
+    dias,
+    totais: {
+      total_g: total,
+      media_dia_g: arredondar(total / totalDias),
+      dias_com_registo: comRegisto.length,
+      media_dias_com_registo_g: comRegisto.length ? arredondar(total / comRegisto.length) : null,
+      dias_acima_da_meta: meta === null ? null : dias.filter((d) => d.acima_da_meta).length,
+      maximo: maior && { data: maior.data, total_g: maior.total_g },
+    },
+  };
 }
