@@ -1,9 +1,9 @@
 import { Redirect, router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { resumoDoDia } from '../api/consumos';
-import { obterPerfil } from '../api/perfil';
-import { comSessao, obterUtilizador, sair } from '../auth/sessao';
-import EcraHoje from '../screens/EcraHoje';
+import { resumoDoDia } from '../../api/consumos';
+import { obterPerfil } from '../../api/perfil';
+import { comSessao, obterUtilizador } from '../../auth/sessao';
+import EcraHoje from '../../screens/EcraHoje';
 
 export default function Hoje() {
   const utilizador = obterUtilizador();
@@ -44,11 +44,6 @@ export default function Hoje() {
     setAAtualizar(false);
   }
 
-  async function terminar() {
-    await sair();
-    router.replace('/entrada');
-  }
-
   return (
     <EcraHoje
       nome={utilizador.nome}
@@ -57,10 +52,7 @@ export default function Hoje() {
       aAtualizar={aAtualizar}
       onAtualizar={atualizar}
       onRegistar={() => router.push('/registar')}
-      onDefinirMetas={() => router.push('/perfil')}
-      onHistorico={() => router.push('/historico')}
-      onEvolucao={() => router.push('/evolucao')}
-      onSair={terminar}
+      onDefinirMetas={() => router.navigate('/perfil')}
     />
   );
 }

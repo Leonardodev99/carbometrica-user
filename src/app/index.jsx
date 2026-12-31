@@ -17,7 +17,7 @@ export default function Abertura() {
 
     Promise.all([restaurarSessao(), esperar])
       .then(([utilizador]) => {
-        if (ativo) router.replace(utilizador ? '/hoje' : '/entrada');
+        if (ativo) router.replace( '/entrada');
       })
       .catch(() => {
         if (ativo) setErro('Não foi possível ligar. Verifica a tua internet.');

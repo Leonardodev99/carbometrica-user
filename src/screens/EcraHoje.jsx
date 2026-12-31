@@ -8,10 +8,10 @@ import { REFEICOES, dataPorExtenso, gramas, hora } from '../utils/formato';
 /**
  * @param {{ nome: string, resumo: object|null, perfil: object|null, erro: string|null,
  *           aAtualizar: boolean, onAtualizar: () => void, onRegistar: () => void,
- *           onDefinirMetas: () => void, onSair: () => void }} props
+ *           onDefinirMetas: () => void }} props
  */
 export default function EcraHoje(props) {
-  const { nome, resumo, perfil, erro, aAtualizar, onAtualizar, onRegistar, onDefinirMetas, onHistorico, onEvolucao, onSair } = props;
+  const { nome, resumo, perfil, erro, aAtualizar, onAtualizar, onRegistar, onDefinirMetas } = props;
   const margens = useSafeAreaInsets();
 
   return (
@@ -29,19 +29,6 @@ export default function EcraHoje(props) {
           </View>
         </View>
 
-        <View style={estilos.atalhos}>
-          {[
-            ['Histórico', onHistorico],
-            ['Evolução', onEvolucao],
-            ['Perfil', onDefinirMetas],
-            ['Sair', onSair],
-          ].map(([titulo, acao]) => (
-            <Pressable key={titulo} onPress={acao} style={estilos.alvo} accessibilityRole="button">
-              <Text style={estilos.ligacao}>{titulo}</Text>
-            </Pressable>
-          ))}
-        </View>
-
         {erro && (
           <View style={estilos.erro} accessibilityRole="alert">
             <Text style={estilos.textoErro}>{erro}</Text>
@@ -56,7 +43,7 @@ export default function EcraHoje(props) {
         {resumo && <Conteudo resumo={resumo} perfil={perfil} onDefinirMetas={onDefinirMetas} />}
       </ScrollView>
 
-      <View style={[estilos.barraBotao, { paddingBottom: margens.bottom + 12 }]}>
+      <View style={[estilos.barraBotao, { paddingBottom: 12 }]}>
         <View style={estilos.largura}>
           <Botao titulo="Registar refeição" onPress={onRegistar} />
         </View>
@@ -141,8 +128,7 @@ const estilos = StyleSheet.create({
   ecra: { flex: 1, backgroundColor: cores.fundo },
   conteudo: { paddingHorizontal: 20, paddingBottom: 24, width: '100%', maxWidth: 520, alignSelf: 'center' },
   flex: { flex: 1 },
-  cabecalho: { flexDirection: 'row', alignItems: 'center' },
-  atalhos: { flexDirection: 'row', gap: 24, marginBottom: 8 },
+  cabecalho: { flexDirection: 'row', alignItems: 'center', marginBottom: 16 },
   ola: { fontSize: 26, fontWeight: '800', color: cores.texto },
   suave: { fontSize: 14, color: cores.textoSuave, marginTop: 2 },
   alvo: { minHeight: 44, justifyContent: 'center' },

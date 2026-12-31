@@ -24,8 +24,8 @@ const CAMPOS = [
 const paraTexto = (perfil) =>
   Object.fromEntries(CAMPOS.map(([c]) => [c, perfil?.[c] == null ? '' : gramas(perfil[c])]));
 
-/** @param {{ perfil: object|null, onGuardar: (corpo: object) => Promise<void>, onVoltar: () => void }} props */
-export default function EcraPerfil({ perfil, onGuardar, onVoltar }) {
+/** @param {{ perfil: object|null, onGuardar: (corpo: object) => Promise<void>, onSair: () => void }} props */
+export default function EcraPerfil({ perfil, onGuardar, onSair }) {
   const margens = useSafeAreaInsets();
   const [tipo, setTipo] = useState(perfil?.tipo_diabetes ?? null);
   const [textos, setTextos] = useState(() => paraTexto(perfil));
@@ -98,12 +98,9 @@ export default function EcraPerfil({ perfil, onGuardar, onVoltar }) {
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={[
           estilos.conteudo,
-          { paddingTop: margens.top + 12, paddingBottom: margens.bottom + 24 },
+          { paddingTop: margens.top + 12, paddingBottom: 24 },
         ]}
       >
-        <Pressable onPress={onVoltar} style={estilos.alvo} accessibilityRole="button">
-          <Text style={estilos.ligacao}>‹ Voltar</Text>
-        </Pressable>
         <Text style={estilos.titulo} accessibilityRole="header">
           Perfil de saúde
         </Text>
@@ -182,6 +179,10 @@ export default function EcraPerfil({ perfil, onGuardar, onVoltar }) {
         ) : (
           <Botao titulo="Guardar" aCarregar={aGuardar} onPress={submeter} />
         )}
+
+        <Pressable onPress={onSair} style={estilos.sair} accessibilityRole="button">
+          <Text style={estilos.textoSair}>Sair da conta</Text>
+        </Pressable>
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -190,6 +191,8 @@ export default function EcraPerfil({ perfil, onGuardar, onVoltar }) {
 const estilos = StyleSheet.create({
   ecra: { flex: 1, backgroundColor: cores.fundo },
   conteudo: { paddingHorizontal: 20, width: '100%', maxWidth: 520, alignSelf: 'center' },
+  sair: { minHeight: 48, marginTop: 24, justifyContent: 'center', alignItems: 'center' },
+  textoSair: { color: cores.erro, fontWeight: '700', fontSize: 15 },
   alvo: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
   centro: { minHeight: 48, marginTop: 8, justifyContent: 'center', alignItems: 'center' },
   ligacao: { color: cores.azul, fontWeight: '700', fontSize: 15 },

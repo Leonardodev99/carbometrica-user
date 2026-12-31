@@ -7,7 +7,7 @@ import Provisorio from '../components/Provisorio';
 import EcraEditarRegisto from '../screens/EcraEditarRegisto';
 import { cores } from '../theme/cores';
 
-const voltar = () => router.dismissTo('/historico');
+const voltar = () => (router.canGoBack() ? router.back() : router.replace('/historico'));
 
 export default function EditarRegisto() {
   const { id } = useLocalSearchParams();

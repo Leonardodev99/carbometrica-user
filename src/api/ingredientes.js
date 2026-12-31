@@ -4,7 +4,8 @@ import { ErroApi } from './erros';
 import { esperar, semAcentos, uuid } from './rede';
 
 // [nome, estado, carbo/100 g, fibra/100 g, medidas [descrição, gramas]]
-const INGREDIENTES = [
+export const INGREDIENTES = [
+  ['Aveia', 'cru', 55, 10, [['1 colher de sopa', 10]]],
   ['Arroz', 'cozido', 28, 0, [['1 colher de sopa', 25], ['1 chávena', 160]]],
   ['Banana', 'cru', 23, 2.6, [['1 unidade média', 100]]],
   ['Batata-doce', 'cozido', 20, 3, [['1 unidade média', 150]]],

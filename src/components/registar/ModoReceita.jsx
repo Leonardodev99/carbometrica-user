@@ -8,9 +8,9 @@ import CampoTexto from '../CampoTexto';
 import estilos from './estilosLista';
 import usePesquisa from './usePesquisa';
 
-export default function ModoReceita({ onMudar }) {
+export default function ModoReceita({ onMudar, inicial = null }) {
   const [texto, setTexto] = useState('');
-  const [escolhida, setEscolhida] = useState(null);
+  const [escolhida, setEscolhida] = useState(inicial);
   const [porcoes, setPorcoes] = useState('1');
   const [extra, setExtra] = useState({ base: null, itens: [], pagina: 1, erro: null });
   const pesquisar = useCallback((q) => comSessao((t) => listarReceitas(t, { q })), []);

@@ -2,7 +2,7 @@
 import { contaDoToken } from './auth';
 import { CONSUMOS, PERFIS } from './dadosSimulados';
 import { ErroApi, ErroRede } from './erros';
-import { RECEITAS, receitaVisivel } from './receitas';
+import { idDaReceita, receitaVisivel } from './receitas';
 import { esperar, uuid } from './rede';
 
 let jaFalhou = false;
@@ -16,7 +16,8 @@ let proximoId = 1000;
 const DIA_MS = 24 * 3600 * 1000;
 
 function criar(conta, [refeicao, hora, g, nome], data) {
-  const receita = RECEITAS.find((r) => r.nome === nome) ?? null;
+  const receitaId = nome ? idDaReceita(nome) : null;
+  const receita = receitaId ? { id: receitaId, nome } : null;
   return {
     id: uuid(1, proximoId++),
     usuario_id: conta.id,

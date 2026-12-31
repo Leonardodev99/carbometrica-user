@@ -9,7 +9,7 @@ import { REFEICOES, dataPorExtenso, gramas } from '../utils/formato';
 const PERIODOS = [[7, '7 dias'], [14, '14 dias'], [30, '30 dias']];
 const NOMES = Object.fromEntries(REFEICOES);
 
-export default function EcraEvolucao({ periodo, onPeriodo, resumo, erro, onTentar, onVoltar }) {
+export default function EcraEvolucao({ periodo, onPeriodo, resumo, erro, onTentar }) {
   const margens = useSafeAreaInsets();
 
   return (
@@ -17,12 +17,9 @@ export default function EcraEvolucao({ periodo, onPeriodo, resumo, erro, onTenta
       style={estilos.ecra}
       contentContainerStyle={[
         estilos.conteudo,
-        { paddingTop: margens.top + 12, paddingBottom: margens.bottom + 24 },
+        { paddingTop: margens.top + 12, paddingBottom: 24 },
       ]}
     >
-      <Pressable onPress={onVoltar} style={estilos.alvo} accessibilityRole="button">
-        <Text style={estilos.ligacao}>‹ Voltar</Text>
-      </Pressable>
       <Text style={estilos.titulo} accessibilityRole="header">
         Evolução
       </Text>

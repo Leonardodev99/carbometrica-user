@@ -25,7 +25,7 @@ function porDia(registos, haMais) {
 }
 
 export default function EcraHistorico({
-  filtros, onFiltrar, registos, haMais, aCarregar, erro, onMais, onAtualizar, onAbrir, onVoltar,
+  filtros, onFiltrar, registos, haMais, aCarregar, erro, onMais, onAtualizar, onAbrir,
 }) {
   const margens = useSafeAreaInsets();
   const [de, setDe] = useState('');
@@ -42,9 +42,6 @@ export default function EcraHistorico({
 
   const cabecalho = (
     <View>
-      <Pressable onPress={onVoltar} style={estilos.alvo} accessibilityRole="button">
-        <Text style={estilos.ligacao}>‹ Voltar</Text>
-      </Pressable>
       <Text style={estilos.titulo} accessibilityRole="header">
         Histórico
       </Text>
@@ -92,7 +89,7 @@ export default function EcraHistorico({
       style={estilos.ecra}
       contentContainerStyle={[
         estilos.conteudo,
-        { paddingTop: margens.top + 12, paddingBottom: margens.bottom + 24 },
+        { paddingTop: margens.top + 12, paddingBottom: 24 },
       ]}
       sections={seccoes}
       keyExtractor={(r) => r.id}

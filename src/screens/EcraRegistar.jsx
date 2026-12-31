@@ -26,7 +26,7 @@ function lerHora(dia, texto) {
   return d.getTime() <= Date.now() ? d.toISOString() : null;
 }
 
-export default function EcraRegistar({ onGuardar, onVoltar }) {
+export default function EcraRegistar({ receitaInicial, onGuardar, onVoltar, onConcluir }) {
   const margens = useSafeAreaInsets();
   const [refeicao, setRefeicao] = useState(refeicaoPelaHora);
   const [quando, setQuando] = useState('agora');
@@ -70,7 +70,7 @@ export default function EcraRegistar({ onGuardar, onVoltar }) {
     }
   }
 
-  if (resultado) return <Resultado resultado={resultado} onVoltar={onVoltar} />;
+  if (resultado) return <Resultado resultado={resultado} onVoltar={onConcluir} />;
 
   return (
     <KeyboardAvoidingView style={estilos.ecra} behavior="padding">
@@ -112,7 +112,7 @@ export default function EcraRegistar({ onGuardar, onVoltar }) {
         {/* Os três ficam montados para não se perder o que já foi escrito */}
         {MODOS.map(([chave, , Modo]) => (
           <View key={chave} style={chave !== modo && estilos.escondido}>
-            <Modo onMudar={aoMudar[chave]} />
+            <Modo onMudar={aoMudar[chave]} inicial={chave === 'receita' ? receitaInicial : undefined} />
           </View>
         ))}
       </ScrollView>

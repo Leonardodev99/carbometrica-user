@@ -1,9 +1,9 @@
 import { Redirect, router, useFocusEffect } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
-import { resumoDoPeriodo } from '../api/consumos';
-import { comSessao, obterUtilizador } from '../auth/sessao';
-import EcraEvolucao from '../screens/EcraEvolucao';
-import { diaDeAngola } from '../utils/formato';
+import { resumoDoPeriodo } from '../../api/consumos';
+import { comSessao, obterUtilizador } from '../../auth/sessao';
+import EcraEvolucao from '../../screens/EcraEvolucao';
+import { diaDeAngola } from '../../utils/formato';
 
 export default function Evolucao() {
   const [periodo, setPeriodo] = useState(7);
@@ -49,7 +49,6 @@ export default function Evolucao() {
       resumo={resumo}
       erro={erro}
       onTentar={carregar}
-      onVoltar={() => router.dismissTo('/hoje')}
     />
   );
 }

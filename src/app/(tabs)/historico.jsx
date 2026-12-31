@@ -1,9 +1,9 @@
 import { Redirect, router, useFocusEffect } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
-import { listarConsumos } from '../api/consumos';
-import { comSessao, obterUtilizador } from '../auth/sessao';
-import EcraHistorico from '../screens/EcraHistorico';
-import { diaDeAngola } from '../utils/formato';
+import { listarConsumos } from '../../api/consumos';
+import { comSessao, obterUtilizador } from '../../auth/sessao';
+import EcraHistorico from '../../screens/EcraHistorico';
+import { diaDeAngola } from '../../utils/formato';
 
 /** Filtros do ecrã -> parâmetros da API (dias de Angola) */
 function parametros({ periodo, de, ate, refeicao }) {
@@ -86,7 +86,6 @@ export default function Historico() {
       onMais={() => carregar(lista.pagina + 1, lista.pagina + 1, lista.registos)}
       onAtualizar={() => carregar(1, carregadas.current)}
       onAbrir={(id) => router.push({ pathname: '/editar-registo', params: { id } })}
-      onVoltar={() => router.dismissTo('/hoje')}
     />
   );
 }
