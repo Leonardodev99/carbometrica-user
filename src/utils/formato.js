@@ -23,3 +23,17 @@ export function hora(iso) {
   const d = new Date(iso);
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 }
+
+/** "1,5" -> 1.5 ; devolve null se não for um número */
+export function lerNumero(texto) {
+  const limpo = texto.trim().replace(',', '.');
+  return /^\d+(\.\d*)?$|^\.\d+$/.test(limpo) ? Number(limpo) : null;
+}
+
+export function refeicaoPelaHora(h = new Date().getHours()) {
+  if (h >= 5 && h < 11) return 'pequeno_almoco';
+  if (h >= 11 && h < 15) return 'almoco';
+  if (h >= 15 && h < 18) return 'lanche';
+  if (h >= 18 && h < 22) return 'jantar';
+  return 'ceia';
+}
