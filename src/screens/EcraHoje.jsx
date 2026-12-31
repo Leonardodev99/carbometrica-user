@@ -27,12 +27,18 @@ export default function EcraHoje(props) {
             </Text>
             {resumo && <Text style={estilos.suave}>{dataPorExtenso(resumo.data)}</Text>}
           </View>
-          <Pressable onPress={onHistorico} style={[estilos.alvo, estilos.separar]} accessibilityRole="button">
-            <Text style={estilos.ligacao}>Histórico</Text>
-          </Pressable>
-          <Pressable onPress={onSair} style={estilos.alvo} accessibilityRole="button">
-            <Text style={estilos.ligacao}>Sair</Text>
-          </Pressable>
+        </View>
+
+        <View style={estilos.atalhos}>
+          {[
+            ['Histórico', onHistorico],
+            ['Perfil de saúde', onDefinirMetas],
+            ['Sair', onSair],
+          ].map(([titulo, acao]) => (
+            <Pressable key={titulo} onPress={acao} style={estilos.alvo} accessibilityRole="button">
+              <Text style={estilos.ligacao}>{titulo}</Text>
+            </Pressable>
+          ))}
         </View>
 
         {erro && (
@@ -134,13 +140,13 @@ const estilos = StyleSheet.create({
   ecra: { flex: 1, backgroundColor: cores.fundo },
   conteudo: { paddingHorizontal: 20, paddingBottom: 24, width: '100%', maxWidth: 520, alignSelf: 'center' },
   flex: { flex: 1 },
-  cabecalho: { flexDirection: 'row', alignItems: 'center', marginBottom: 16 },
+  cabecalho: { flexDirection: 'row', alignItems: 'center' },
+  atalhos: { flexDirection: 'row', gap: 24, marginBottom: 8 },
   ola: { fontSize: 26, fontWeight: '800', color: cores.texto },
   suave: { fontSize: 14, color: cores.textoSuave, marginTop: 2 },
   alvo: { minHeight: 44, justifyContent: 'center' },
   ligacao: { color: cores.azul, fontWeight: '700', fontSize: 14 },
   espera: { marginTop: 80 },
-  separar: { marginRight: 20 },
   erro: { backgroundColor: cores.fundoErro, borderRadius: 12, padding: 14, marginBottom: 16 },
   textoErro: { color: cores.erro, fontSize: 13, marginTop: 2 },
   cartaoTotal: { alignItems: 'center', backgroundColor: '#F7F9FC', borderRadius: 20, padding: 20 },
