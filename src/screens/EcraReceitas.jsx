@@ -7,7 +7,7 @@ import { cores } from '../theme/cores';
 import { gramas } from '../utils/formato';
 
 export default function EcraReceitas({
-  separador, onSeparador, texto, onTexto, receitas, haMais, aCarregar, erro, onMais, onTentar, onAbrir, onNova,
+  separador, onSeparador, texto, onTexto, receitas, haMais, aCarregar, erro, onMais, onTentar, onAbrir, onNova, onIngredientes,
 }) {
   const margens = useSafeAreaInsets();
   return (
@@ -16,9 +16,14 @@ export default function EcraReceitas({
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={[estilos.conteudo, { paddingTop: margens.top + 16 }]}
       >
-        <Text style={estilos.titulo} accessibilityRole="header">
-          Receitas
-        </Text>
+        <View style={estilos.cabecalho}>
+          <Text style={estilos.titulo} accessibilityRole="header">
+            Receitas
+          </Text>
+          <Pressable onPress={onIngredientes} style={estilos.atalho} accessibilityRole="button">
+            <Text style={estilos.ligacao}>Ingredientes ›</Text>
+          </Pressable>
+        </View>
         <Opcoes cheio opcoes={[['minhas', 'Minhas'], ['publicas', 'Públicas']]} valor={separador} onMudar={onSeparador} />
         <CampoTexto rotulo="Procurar pelo nome" value={texto} onChangeText={onTexto} />
 
@@ -70,7 +75,9 @@ const estilos = StyleSheet.create({
   ecra: { flex: 1, backgroundColor: cores.fundo },
   conteudo: { paddingHorizontal: 20, paddingBottom: 20, width: '100%', maxWidth: 520, alignSelf: 'center' },
   flex: { flex: 1 },
-  titulo: { fontSize: 26, fontWeight: '800', color: cores.texto, marginBottom: 12 },
+  cabecalho: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 },
+  titulo: { fontSize: 26, fontWeight: '800', color: cores.texto },
+  atalho: { minHeight: 44, paddingHorizontal: 14, justifyContent: 'center', borderRadius: 22, backgroundColor: '#EEF4FC' },
   erro: { backgroundColor: cores.fundoErro, borderRadius: 12, padding: 14, gap: 8, marginBottom: 12 },
   textoErro: { color: cores.erro, fontSize: 14 },
   ligacao: { color: cores.azul, fontWeight: '700', fontSize: 15 },

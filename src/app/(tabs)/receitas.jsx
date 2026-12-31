@@ -67,6 +67,7 @@ export default function Receitas() {
       onTentar={() => carregar()}
       onAbrir={(id) => router.push({ pathname: '/receita', params: { id } })}
       onNova={() => router.push('/receita-editar')}
+      onIngredientes={() => router.push('/ingredientes')}
     />
   );
 }
