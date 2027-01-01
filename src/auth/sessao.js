@@ -123,3 +123,28 @@ export async function sair() {
   if (guardado) await api.logout(guardado).catch(() => {});
   await limparSessao();
 }
+
+// --- A minha conta ---
+
+/** GET /auth/me: atualiza os dados da pessoa em memória */
+export async function atualizarUtilizador() {
+  utilizadorAtual = await comSessao(api.eu);
+  return utilizadorAtual;
+}
+
+/** A resposta traz um par novo, que substitui o atual (secção 2.4) */
+export async function mudarSenha(senhaAtual, novaSenha) {
+  const par = await comSessao((t) => api.mudarSenha(t, senhaAtual, novaSenha));
+  await guardarRefreshToken(par.refresh_token);
+  tokenAcesso = par.token;
+}
+
+export async function sairDeTodos() {
+  await comSessao(api.logoutTodos);
+  await limparSessao();
+}
+
+export async function apagarConta() {
+  await comSessao(api.apagarConta);
+  await limparSessao();
+}

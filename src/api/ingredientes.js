@@ -97,7 +97,7 @@ function passa(i, email, { status = 'aprovado', categoria_id, estado, origem_ang
 
 function visivel(token, id) {
   const conta = contaDoToken(token);
-  const i = INGREDIENTES.find((x) => x.id === id && (x.status === 'aprovado' || x.dono === conta.email));
+  const i = INGREDIENTES.find((x) => x.id === id && (x.status === 'aprovado' || x.dono === conta.chave));
   if (!i) throw new ErroApi(404, { erro: 'Ingrediente não encontrado' });
   return { i, conta };
 }
@@ -105,7 +105,7 @@ function visivel(token, id) {
 /** Só se altera um ingrediente meu que esteja pendente. */
 function meuPendente(token, id) {
   const { i, conta } = visivel(token, id);
-  if (i.dono !== conta.email || i.status !== 'pendente') {
+  if (i.dono !== conta.chave || i.status !== 'pendente') {
     throw new ErroApi(403, { erro: 'Só podes alterar os teus ingredientes pendentes' });
   }
   return i;
@@ -123,7 +123,7 @@ function paginar(todos, page, limit) {
 /** GET /ingredientes?q= — com q devolve um ARRAY simples (secção 1) */
 export async function pesquisarIngredientes(token, q, filtros = {}) {
   await esperar();
-  const { email } = contaDoToken(token);
+  const { chave: email } = contaDoToken(token);
   return INGREDIENTES.filter(
     (i) =>
       passa(i, email, filtros) &&
@@ -134,7 +134,7 @@ export async function pesquisarIngredientes(token, q, filtros = {}) {
 /** GET /ingredientes (sem q: paginado) */
 export async function listarIngredientes(token, { page = 1, limit = 20, ...filtros } = {}) {
   await esperar();
-  const { email } = contaDoToken(token);
+  const { chave: email } = contaDoToken(token);
   const todos = INGREDIENTES.filter((i) => passa(i, email, filtros))
     .sort((a, b) => a.nome_principal.localeCompare(b.nome_principal))
     .map(semDetalhe);
@@ -188,7 +188,7 @@ export async function proporIngrediente(token, campos) {
   if (!campos.nome_principal || campos.carbo_100g === undefined || !campos.categoria_id) {
     throw new ErroApi(400, { erro: 'Indica o nome, os carboidratos e a categoria' });
   }
-  const novo = criar({ ...campos, status: 'pendente', dono: conta.email, proposto_por: conta.id }, proximo++);
+  const novo = criar({ ...campos, status: 'pendente', dono: conta.chave, proposto_por: conta.id }, proximo++);
   semDuplicado(novo);
   INGREDIENTES.push(novo);
   return semDetalhe(novo);

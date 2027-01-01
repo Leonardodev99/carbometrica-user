@@ -32,8 +32,8 @@ function criar(conta, [refeicao, hora, g, nome], data) {
 }
 
 function registosDe(conta) {
-  if (!guardados[conta.email]) {
-    const hoje = CONSUMOS[conta.email] ?? [];
+  if (!guardados[conta.chave]) {
+    const hoje = CONSUMOS[conta.chave] ?? [];
     const lista = hoje.map((c) => criar(conta, c, diaDeAngola()));
     // Dias anteriores, para o histórico ter várias páginas
     if (hoje.length) {
@@ -49,9 +49,9 @@ function registosDe(conta) {
         );
       }
     }
-    guardados[conta.email] = lista;
+    guardados[conta.chave] = lista;
   }
-  return guardados[conta.email];
+  return guardados[conta.chave];
 }
 
 function totaisDoDia(conta, data) {
@@ -59,7 +59,7 @@ function totaisDoDia(conta, data) {
     .filter((r) => diaDeAngola(r.data_hora) === data)
     .sort((a, b) => a.data_hora.localeCompare(b.data_hora));
   const total = Math.round(registos.reduce((s, r) => s + r.carbo_consumido_g, 0) * 100) / 100;
-  const meta = PERFIS[conta.email]?.meta_carbo_dia_g ?? null;
+  const meta = PERFIS[conta.chave]?.meta_carbo_dia_g ?? null;
   return {
     registos,
     total_dia_g: total,
@@ -74,7 +74,7 @@ export async function resumoDoDia(token) {
   await esperar();
   const conta = contaDoToken(token);
   // Conta de teste: o primeiro pedido falha, para experimentar o "Tentar novamente"
-  if (conta.email === 'falha@exemplo.com' && !jaFalhou) {
+  if (conta.chave === 'falha@exemplo.com' && !jaFalhou) {
     jaFalhou = true;
     throw new ErroRede();
   }
@@ -97,7 +97,7 @@ export async function criarConsumo(token, corpo) {
   let receita = null;
   let carbo = corpo.carbo_consumido_g;
   if (receita_id) {
-    receita = receitaVisivel(receita_id, conta.email);
+    receita = receitaVisivel(receita_id, conta.chave);
     carbo = Math.round(receita.carbo_por_porcao_g * porcoes_consumidas * 100) / 100;
   } else if (!(carbo >= 0)) {
     throw new ErroApi(400, { erro: 'Indica receita_id ou, para um alimento avulso, carbo_consumido_g' });
@@ -116,7 +116,7 @@ export async function criarConsumo(token, corpo) {
   registos.push({ ...registo, receita: receita && { id: receita.id, nome: receita.nome } });
 
   const { registos: _, meta_carbo_dia_g, ...dia } = totaisDoDia(conta, diaDeAngola(data_hora));
-  const metaRefeicao = PERFIS[conta.email]?.meta_carbo_refeicao_g;
+  const metaRefeicao = PERFIS[conta.chave]?.meta_carbo_refeicao_g;
   return {
     registo,
     excede_meta_refeicao: metaRefeicao != null && carbo > metaRefeicao, // só este registo
@@ -175,7 +175,7 @@ export async function apagarConsumo(token, id) {
   await esperar();
   const conta = contaDoToken(token);
   meuRegisto(conta, id);
-  guardados[conta.email] = registosDe(conta).filter((r) => r.id !== id);
+  guardados[conta.chave] = registosDe(conta).filter((r) => r.id !== id);
 }
 
 /** GET /consumos/resumo-periodo?de=&ate= (secção 3.6) */
@@ -186,8 +186,8 @@ export async function resumoDoPeriodo(token, { de, ate }) {
   const totalDias = Math.round((Date.parse(ate) - Date.parse(de)) / DIA_MS) + 1;
   if (totalDias > 93) throw new ErroApi(400, { erro: 'O período não pode ter mais de 93 dias' });
 
-  const meta = PERFIS[conta.email]?.meta_carbo_dia_g ?? null;
-  const metaRefeicao = PERFIS[conta.email]?.meta_carbo_refeicao_g ?? null;
+  const meta = PERFIS[conta.chave]?.meta_carbo_dia_g ?? null;
+  const metaRefeicao = PERFIS[conta.chave]?.meta_carbo_refeicao_g ?? null;
   const arredondar = (n) => Math.round(n * 100) / 100;
 
   const dias = Array.from({ length: totalDias }, (_, i) => {

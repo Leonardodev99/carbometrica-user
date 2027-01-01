@@ -61,7 +61,7 @@ const HISTORICO = {}; // email da conta -> acontecimentos
 }
 
 function minhas(token) {
-  const { email } = contaDoToken(token);
+  const { chave: email } = contaDoToken(token);
   VINCULOS[email] ??= [];
   HISTORICO[email] ??= [];
   return { vinculos: VINCULOS[email], historico: HISTORICO[email] };

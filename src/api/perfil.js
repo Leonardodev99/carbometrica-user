@@ -11,7 +11,7 @@ const LIMITES = {
 };
 
 function resposta(conta) {
-  const p = PERFIS[conta.email];
+  const p = PERFIS[conta.chave];
   return {
     id: conta.id,
     usuario_id: conta.id,
@@ -24,7 +24,7 @@ function resposta(conta) {
 export async function obterPerfil(token) {
   await esperar();
   const conta = contaDoToken(token);
-  if (!PERFIS[conta.email]) throw new ErroApi(404, { erro: 'Perfil de saúde ainda não criado' });
+  if (!PERFIS[conta.chave]) throw new ErroApi(404, { erro: 'Perfil de saúde ainda não criado' });
   return resposta(conta);
 }
 
@@ -37,7 +37,7 @@ export async function guardarPerfil(token, corpo) {
     .map(([, [, , mensagem]]) => mensagem);
   if (detalhes.length) throw new ErroApi(400, { erro: 'Dados inválidos', detalhes });
 
-  const antigo = PERFIS[conta.email] ?? {
+  const antigo = PERFIS[conta.chave] ?? {
     tipo_diabetes: null,
     meta_carbo_dia_g: null,
     meta_carbo_refeicao_g: null,
@@ -47,7 +47,7 @@ export async function guardarPerfil(token, corpo) {
   const metasMudaram = ['meta_carbo_dia_g', 'meta_carbo_refeicao_g'].some(
     (c) => c in corpo && corpo[c] !== antigo[c]
   );
-  PERFIS[conta.email] = {
+  PERFIS[conta.chave] = {
     ...antigo,
     ...corpo,
     definido_por: metasMudaram ? 'proprio' : antigo.definido_por,

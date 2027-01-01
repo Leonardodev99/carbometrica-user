@@ -25,7 +25,7 @@ const paraTexto = (perfil) =>
   Object.fromEntries(CAMPOS.map(([c]) => [c, perfil?.[c] == null ? '' : gramas(perfil[c])]));
 
 /** @param {{ perfil: object|null, onGuardar: (corpo: object) => Promise<void>, onSair: () => void }} props */
-export default function EcraPerfil({ perfil, onGuardar, onNutricionista, onSair }) {
+export default function EcraPerfil({ perfil, onGuardar, onNutricionista, onConta, onSair }) {
   const margens = useSafeAreaInsets();
   const [tipo, setTipo] = useState(perfil?.tipo_diabetes ?? null);
   const [textos, setTextos] = useState(() => paraTexto(perfil));
@@ -116,6 +116,10 @@ export default function EcraPerfil({ perfil, onGuardar, onNutricionista, onSair 
 
         <Pressable onPress={onNutricionista} style={estilos.atalho} accessibilityRole="button">
           <Text style={estilos.ligacao}>O meu nutricionista ›</Text>
+        </Pressable>
+
+        <Pressable onPress={onConta} style={[estilos.atalho, { marginTop: 8 }]} accessibilityRole="button">
+          <Text style={estilos.ligacao}>A minha conta ›</Text>
         </Pressable>
 
         <Text style={estilos.seccao}>Tipo de diabetes</Text>

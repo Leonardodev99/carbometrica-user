@@ -72,20 +72,20 @@ function resumo(r, conta) {
   const { dona, itens, moderacao, ...campos } = r;
   return {
     ...campos,
-    usuario_id: dona === conta.email ? conta.id : uuid(9, 1),
+    usuario_id: dona === conta.chave ? conta.id : uuid(9, 1),
     carbo_total_g: total,
     carbo_por_porcao_g: arredondar(total / r.num_porcoes),
-    moderacao: dona === conta.email ? moderacao : null,
+    moderacao: dona === conta.chave ? moderacao : null,
     imagem: r.imagem_url,
   };
 }
 
 function detalhe(r, conta) {
   const base = resumo(r, conta);
-  const meta = PERFIS[conta.email]?.meta_carbo_refeicao_g;
+  const meta = PERFIS[conta.chave]?.meta_carbo_refeicao_g;
   return {
     ...base,
-    autor: { id: base.usuario_id, nome: r.dona === conta.email ? conta.nome : 'Carla Neto' },
+    autor: { id: base.usuario_id, nome: r.dona === conta.chave ? conta.nome : 'Carla Neto' },
     peso_por_porcao_g: r.peso_final_g ? arredondar(r.peso_final_g / r.num_porcoes) : null,
     percentagem_da_meta: meta ? Math.round((base.carbo_por_porcao_g / meta) * 100) : null,
     itens: r.itens.map((i) => ({ ...i })),
@@ -101,8 +101,8 @@ function visivel(id, email) {
 /** Só o autor pode alterar (às outras pessoas: 404). */
 function minha(token, id) {
   const conta = contaDoToken(token);
-  const r = visivel(id, conta.email);
-  if (r.dona !== conta.email) throw new ErroApi(404, { erro: 'Receita não encontrada' });
+  const r = visivel(id, conta.chave);
+  if (r.dona !== conta.chave) throw new ErroApi(404, { erro: 'Receita não encontrada' });
   return { r, conta };
 }
 
@@ -116,7 +116,7 @@ export async function listarReceitas(token, { q = '', minhas = false, page = 1, 
   const conta = contaDoToken(token);
   const todas = RECEITAS.filter(
     (r) =>
-      (minhas ? r.dona === conta.email : r.publica || r.dona === conta.email) &&
+      (minhas ? r.dona === conta.chave : r.publica || r.dona === conta.chave) &&
       semAcentos(r.nome).includes(semAcentos(q))
   );
   return {
@@ -131,7 +131,7 @@ export async function listarReceitas(token, { q = '', minhas = false, page = 1, 
 export async function obterReceita(token, id) {
   await esperar();
   const conta = contaDoToken(token);
-  return detalhe(visivel(id, conta.email), conta);
+  return detalhe(visivel(id, conta.chave), conta);
 }
 
 function validar(campos) {
@@ -165,7 +165,7 @@ export async function criarReceita(token, campos) {
   await esperar();
   const conta = contaDoToken(token);
   validar({ nome: '', ...campos });
-  return resumo(nova(campos, conta.email), conta);
+  return resumo(nova(campos, conta.chave), conta);
 }
 
 /** PUT /receitas/:id */
@@ -228,8 +228,8 @@ export async function publicarReceita(token, id) {
 export async function duplicarReceita(token, id) {
   await esperar();
   const conta = contaDoToken(token);
-  const { id: _, dona, itens, publica, imagem_url, criada_em, moderacao, ...campos } = visivel(id, conta.email);
-  const copia = nova({ ...campos, nome: `${campos.nome} (cópia)` }, conta.email);
+  const { id: _, dona, itens, publica, imagem_url, criada_em, moderacao, ...campos } = visivel(id, conta.chave);
+  const copia = nova({ ...campos, nome: `${campos.nome} (cópia)` }, conta.chave);
   copia.itens = itens.map((i) => criarItem(copia.id, i));
   return resumo(copia, conta);
 }
@@ -251,10 +251,10 @@ export async function apagarImagem(token, id) {
 export async function denunciarReceita(token, id, motivo) {
   await esperar();
   const conta = contaDoToken(token);
-  const r = visivel(id, conta.email);
+  const r = visivel(id, conta.chave);
   if (!motivo) throw new ErroApi(400, { erro: 'Indica o motivo' });
-  if (r.dona === conta.email) throw new ErroApi(409, { erro: 'Não podes denunciar a tua própria receita' });
-  const chave = `${conta.email}|${id}`;
+  if (r.dona === conta.chave) throw new ErroApi(409, { erro: 'Não podes denunciar a tua própria receita' });
+  const chave = `${conta.chave}|${id}`;
   if (denuncias.has(chave)) throw new ErroApi(409, { erro: 'Já tens uma denúncia aberta para esta receita' });
   denuncias.add(chave);
 }

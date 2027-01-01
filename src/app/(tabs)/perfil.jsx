@@ -68,6 +68,7 @@ export default function Perfil() {
       perfil={estado.perfil}
       onGuardar={guardar}
       onNutricionista={() => router.push('/nutricionista')}
+      onConta={() => router.push('/conta')}
       onSair={terminar}
     />
   );
